@@ -134,4 +134,4 @@ TechVJ/plugins.py   all bot logic and handlers
 
 ## Credits
 
-Made by [Tech VJ](https://github.com/VJBots).
+**Made by [Tech VJ](https://github.com/VJBots).**
