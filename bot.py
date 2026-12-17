@@ -1,15 +1,42 @@
-# Don't Remove Credit Tg - @VJ_Bots
-# Subscribe YouTube Channel For Amazing Bot https://youtube.com/@Tech_VJ
-# Ask Doubt on telegram @KingVJ01
+# Credit: @VJ_Bots
+import asyncio
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from pyrogram import Client
-from config import API_ID, API_HASH, BOT_TOKEN, STRING_SESSION, LOGIN_SYSTEM
+try:  # faster event loop; must be set before pyrogram is imported
+    import uvloop
+    asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
+    asyncio.set_event_loop(asyncio.new_event_loop())
+except ImportError:
+    pass
 
-if STRING_SESSION is not None and LOGIN_SYSTEM == False:
-	TechVJUser = Client("TechVJ", api_id=API_ID, api_hash=API_HASH, session_string=STRING_SESSION)
-	TechVJUser.start()
-else:
-    TechVJUser = None
+from pyrogram import Client, types
+from config import API_ID, API_HASH, BOT_TOKEN
+from TechVJ.db import db
+
+
+class Health(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is running")
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+def start_health_server():
+    """Web hosts (Render, Koyeb) set PORT and expect an HTTP reply on it."""
+    port = os.environ.get("PORT")
+    if port:
+        server = ThreadingHTTPServer(("0.0.0.0", int(port)), Health)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
 
 class Bot(Client):
 
@@ -20,25 +47,27 @@ class Bot(Client):
             api_hash=API_HASH,
             bot_token=BOT_TOKEN,
             plugins=dict(root="TechVJ"),
-            workers=150,
+            workers=50,
+            max_concurrent_transmissions=8,  # default is 1: one transfer at a time
             sleep_threshold=5
         )
 
-      
     async def start(self):
-            
         await super().start()
+        await db.setup()
+        await self.set_bot_commands([
+            types.BotCommand("start", "Start the bot"),
+            types.BotCommand("batch", "Save many posts"),
+            types.BotCommand("info", "My details"),
+            types.BotCommand("help", "How to use"),
+            types.BotCommand("cancel", "Cancel login or batch"),
+        ])
+        try:  # show the command list behind the menu button
+            await self.set_chat_menu_button(menu_button=types.MenuButtonCommands())
+        except Exception as e:
+            print(f"Menu button not set: {e}")
         print('Bot Started Powered By @VJ_Bots')
 
-    async def stop(self, *args):
-
-        await super().stop()
-        print('Bot Stopped Bye')
-
 if __name__ == "__main__":
-    bot = Bot()
-    bot.run()
-
-# Don't Remove Credit Tg - @VJ_Bots
-# Subscribe YouTube Channel For Amazing Bot https://youtube.com/@Tech_VJ
-# Ask Doubt on telegram @KingVJ01
+    start_health_server()
+    Bot().run()

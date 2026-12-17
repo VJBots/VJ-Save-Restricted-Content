@@ -1,85 +1,137 @@
+<p align="center">
+  <img src="https://i.ibb.co/dJ0gpJf1/photo-2025-06-16-12-07-05-7516517596376596504.jpg" alt="VJ Save Restricted Bot Logo" width="160">
+</p>
+<h1 align="center">VJ Save Restricted Bot</h1>
+<p align="center">
+  Send a Telegram post link and the bot saves it for you.<br>
+  Python 3.12 · Kurigram · MongoDB
+</p>
 
 <p align="center">
-  <img src="https://i.ibb.co/dJ0gpJf1/photo-2025-06-16-12-07-05-7516517596376596504.jpg" alt="VJ Save Restricted Bot Logo">
+  <a href="https://youtu.be/BFEvSX5vIMg">Video tutorial</a> ·
+  <a href="https://t.me/VJ_Bots">Updates</a>
 </p>
-<h1 align="center">
-  VJ Save Restricted Bot
-</h1>
-
-
-*A Telegram Bot, Which Can Send You Restricted Content By It's Post Link With <b>Login Feature.</b>*
-
-*Added **TG Account Protection** Security To Prevent Account From Ban Issue, Not Totally But Now TG Account Ban Chance Is Low.*
 
 ---
 
-<b>Watch Video Tutorial - [Click Here](https://youtu.be/BFEvSX5vIMg)</b>
+## Features
 
----
+- Save one post, a range of posts, or a whole batch with `/batch`
+- Public chats, private chats (after login), forum topics and bot chats
+- Send saved posts to your own channel, group or topic
+- Filters, caption rules, file renaming, buttons, thumbnails and more in ⚙️ settings
+- Live progress with cancel button
+- Admin `/broadcast`
+- Runs on a VPS, Docker, Render, Koyeb, Heroku or any host that runs Python
 
-## Variables
+## Quick start
 
-- `LOGIN_SYSTEM` : Set True or False As per your need.
-- `STRING_SESSION` : Your Tg Account Session String, if login is False then this variable is compulsory to fill. ( ⚠️ Warning - Give string session on deploy website environment variable, don't give in repo )
-- `API_HASH` : Your API Hash From [Telegram Website](https://my.telegram.org) Watch [Video Tutorial](https://youtu.be/LDtgwpI-N7M)
-- `API_ID` : Your API ID From [Telegram Website](https://my.telegram.org) Watch [Video Tutorial](https://youtu.be/LDtgwpI-N7M)
-- `BOT_TOKEN` : Your Bot Token From [BotFather](https://telegram.me/BotFather) ( ⚠️ Warning - Give Bot Token on deploy website environment variable, don't give in repo )
-- `ADMINS` : Your Admin Id For Broadcasting Message
-- `CHANNEL_ID` : Your Channel Id On Which Bot Upload Downloaded Content. ( And Make Your Bot Admin In This Channel With Full Rights )
-- `DB_URI` : Your Mongodb Database Url From [Mongodb](https://mongodb.com) Watch [Video Tutorial](https://youtu.be/DAHRmFdw99o) ( ⚠️ Warning - Give Db Url on deploy website environment variable, don't give in repo )
-- `WAITING_TIME` : Increase Time To Avoid Spamming, Floodwait and Tg Account Ban Issue.
-- `ERROR_MESSAGE` : Set True Or False, If You Want Error Message Then True Else False.
+1. Get `API_ID` and `API_HASH` from [my.telegram.org](https://my.telegram.org).
+2. Create a bot with [@BotFather](https://t.me/BotFather) and copy the token.
+3. Create a free [MongoDB Atlas](https://mongodb.com) database and copy its connection string.
+4. Set the variables below, then deploy with one of the methods in [Deploy](#deploy).
 
----
+## Configuration
+
+Set values as environment variables, in a `.env` file (copy `.env.sample`), or directly in `config.py`. Environment variables win. Never push real tokens to a public repo.
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `API_ID`, `API_HASH` | yes | From [my.telegram.org](https://my.telegram.org) |
+| `BOT_TOKEN` | yes | From [@BotFather](https://t.me/BotFather) |
+| `DB_URI` | yes | MongoDB connection string |
+| `ADMINS` | no | Your Telegram ID, for `/broadcast` |
+| `START_PIC` | no | Image URL shown on `/start` |
+| `WAITING_TIME` | no | Seconds between posts (default `3`). Raise it to lower flood and ban risk |
+| `MAX_BATCH` | no | Most posts in one batch (default `1000`) |
+| `PORT` | no | Set by web hosts. The bot then answers health checks on it |
+
+## Deploy
+
+> Run only one copy of the bot per token.
+
+### VPS without Docker
+
+```bash
+git clone -b TechVJ https://github.com/VJBots/VJ-Save-Restricted-Content savebot && cd savebot
+python3 -m venv venv && venv/bin/pip install -r requirements.txt
+cp .env.sample .env && nano .env
+venv/bin/python bot.py
+```
+
+To keep it running, use `tmux`, `screen` or a systemd service.
+
+### Docker / Docker Compose (VPS)
+
+```bash
+git clone -b TechVJ https://github.com/VJBots/VJ-Save-Restricted-Content savebot && cd savebot
+cp .env.sample .env && nano .env
+docker compose up -d --build
+docker compose logs -f
+```
+
+### Render
+
+1. Fork `https://github.com/VJBots/VJ-Save-Restricted-Content` (branch `TechVJ`).
+2. In Render choose **New → Blueprint**, select your fork and the `TechVJ` branch. `render.yaml` sets everything up.
+3. Fill in `API_ID`, `API_HASH`, `BOT_TOKEN`, `DB_URI` and `ADMINS`.
+
+Free web services sleep without traffic. Ping the service URL every few minutes with a free uptime monitor to keep the bot awake.
+
+### Koyeb
+
+1. **Create Service → GitHub**, pick your fork and the `TechVJ` branch.
+2. Builder: **Dockerfile**. Service type: **Web Service**, port `8000`.
+3. Add the environment variables, add `PORT=8000`, and set the health check to HTTP `/` on port `8000`.
+
+A **Worker** service also works and needs no `PORT`.
+
+### Heroku
+
+1. Create an app and connect your fork on the `TechVJ` branch, or push with the Heroku CLI.
+2. Add the variables under **Settings → Config Vars** (`app.json` lists them).
+3. Deploy, then under **Resources** turn off `web` if shown and turn on the `worker` dyno.
+
+### Other hosts (Railway, Fly.io, Northflank, ...)
+
+Use the `TechVJ` branch with the `Dockerfile`, or run `python3 bot.py` with the Python buildpack. Add the environment variables and start the process as a worker.
 
 ## Commands
 
-- `/start` : Check Bot Is Working Or Not
-- `/help` : Check How To Use Bot
-- `/login` : Login Your Telegram String Session 
-- `/logout` : Logout Your Session 
-- `/cancel` : Cancel Your Any Ongoing Task
-- `/broadcast` : Broadcast Message To User (Admin Only)
+| Command | Use |
+|---|---|
+| `/start`, `/help` | Start and guide. Settings open from the ⚙️ button on `/start` |
+| `/batch` | Save many posts step by step |
+| `/info` | Your details |
+| `/cancel` | Stop the current task |
+| `/broadcast` | Reply to a message to send it to all users (admin) |
 
----
+## Links
 
-## Usage
+| Type | Example |
+|---|---|
+| Public | `https://t.me/name/101` |
+| Private (login needed) | `https://t.me/c/123456/101` |
+| Topic | `https://t.me/c/123456/5/101` |
+| Bot chat | `https://t.me/b/botusername/4321` |
+| Range | `https://t.me/name/101-120` |
 
-__FOR PUBLIC CHATS__
-
-_just send post/s link_
-
-
-__FOR PRIVATE CHATS__
-
-_first send invite link of the chat (unnecessary if the account of string session already member of the chat)
-then send post/s link_
-
-
-__FOR BOT CHATS__
-
-_send link with '/b/', bot's username and message id, you might want to install some unofficial client (like - Plus Messenger) to get the id like below_
+## Project layout
 
 ```
-https://t.me/b/botusername/4321
+bot.py              starts the bot and the health server
+config.py           reads the variables
+TechVJ/db.py        MongoDB access
+TechVJ/plugins.py   all bot logic and handlers
 ```
 
-__MULTI POSTS__
+## Troubleshooting
 
-_send public/private posts link as explained above with formate "from - to" to send multiple messages like below_
-
-
-```
-https://t.me/xxxx/1001-1010
-
-https://t.me/c/xxxx/101 - 120
-```
-
-_note that space in between doesn't matter_
-
----
+- **"Fill these in config.py or the environment"**: a required variable is missing.
+- **Bot does not answer**: check that only one copy runs with this token.
+- **FloodWait errors**: raise `WAITING_TIME`.
+- **Private chat not found**: log in from ⚙️ settings and join the chat with that account.
 
 ## Credits
 
-- <b>Thanks To [BipinKrish](https://github.com/bipinkrish) For Base Repo
-- Thanks To [Tech VJ](https://github.com/VJBots) For Modification.</b>
+Made by [Tech VJ](https://github.com/VJBots).

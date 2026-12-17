@@ -1,0 +1,46 @@
+{
+  "name": "Save Restricted Content Bot",
+  "description": "Kurigram Telegram bot",
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "env": {
+    "API_ID": {
+      "description": "From my.telegram.org",
+      "required": true
+    },
+    "API_HASH": {
+      "description": "From my.telegram.org",
+      "required": true
+    },
+    "BOT_TOKEN": {
+      "description": "From @BotFather",
+      "required": true
+    },
+    "DB_URI": {
+      "description": "MongoDB connection string",
+      "required": true
+    },
+    "ADMINS": {
+      "description": "Your numeric Telegram ID (for /broadcast, optional)",
+      "required": false
+    },
+    "START_PIC": {
+      "description": "Optional image URL",
+      "required": false
+    },
+    "WAITING_TIME": {
+      "description": "Seconds between posts (higher is safer)",
+      "value": "3",
+      "required": false
+    }
+  },
+  "formation": {
+    "worker": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  }
+}
